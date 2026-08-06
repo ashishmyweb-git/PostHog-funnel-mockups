@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HealOS — Activation Funnel (PostHog-style mock)</title>
+<style>
+  :root{
+    --bg:#f3f4f6; --card:#fff; --ink:#1d1f27; --muted:#6b7280;
+    --bar:#1d4aff; --bar2:#3b5bff; --good:#0ea472; --bad:#e0245e;
+    --line:#e5e7eb; --amber:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);padding:28px}
+  .wrap{max-width:980px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 2px}
+  .sub{color:var(--muted);margin:0 0 20px;font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:20px;
+    box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .card h2{font-size:14px;margin:0 0 4px;letter-spacing:.02em}
+  .card .hint{color:var(--muted);font-size:12px;margin:0 0 18px}
+  .pill{display:inline-block;background:#eef2ff;color:#1d4aff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:600;margin-left:8px}
+
+  /* funnel */
+  .row{display:grid;grid-template-columns:230px 1fr 84px;align-items:center;gap:14px;margin:10px 0}
+  .label{font-size:13px}
+  .label .ev{display:block;color:var(--muted);font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-top:2px}
+  .track{background:#f1f3f9;border-radius:6px;height:34px;position:relative;overflow:hidden}
+  .fill{background:linear-gradient(90deg,var(--bar),var(--bar2));height:100%;border-radius:6px;
+    display:flex;align-items:center;justify-content:flex-end;color:#fff;font-weight:600;font-size:12px;padding-right:10px;
+    transition:width .4s}
+  .count{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .conv{color:var(--muted);font-size:11px;font-weight:400;display:block}
+
+  .drop{grid-column:2 / 3;display:flex;align-items:center;gap:8px;margin:-4px 0 2px;font-size:12px}
+  .drop .dd{color:var(--bad);font-weight:700}
+  .drop.small .dd{color:var(--amber)}
+  .drop .note{color:var(--muted)}
+  .leak{border-left:3px solid var(--bad);background:#fff5f8;border-radius:4px;padding:8px 12px;margin:6px 0 6px 244px;
+    font-size:12px;color:#8a1739}
+  .leak b{color:var(--bad)}
+
+  /* retention mini */
+  .ret{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:6px}
+  .ret .cell{background:#f1f3f9;border-radius:5px;height:52px;position:relative;display:flex;flex-direction:column;
+    justify-content:flex-end;padding:6px;overflow:hidden}
+  .ret .cbar{background:linear-gradient(180deg,var(--good),#12c98a);border-radius:3px;width:100%}
+  .ret .d{position:absolute;top:5px;left:0;right:0;text-align:center;font-size:10px;color:var(--muted)}
+  .ret .v{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:10px;color:#065f46;font-weight:700}
+
+  .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:14px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .foot{color:var(--muted);font-size:11px;margin-top:6px}
+  .kpis{display:flex;gap:26px;margin:2px 0 4px}
+  .kpi .n{font-size:22px;font-weight:700}
+  .kpi .n.bad{color:var(--bad)} .kpi .n.good{color:var(--good)}
+  .kpi .l{color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>HealOS — Trial → Activation Funnel <span class="pill">PostHog · mock</span></h1>
+  <p class="sub">7-day conversion window · weekly trial-start cohort · illustrative v1 numbers to calibrate once data lands</p>
+
+  <div class="card">
+    <div class="kpis">
+      <div class="kpi"><div class="n">1,000</div><div class="l">Trials started</div></div>
+      <div class="kpi"><div class="n bad">14%</div><div class="l">Activated (end-to-end)</div></div>
+      <div class="kpi"><div class="n bad">−52 pts</div><div class="l">Biggest drop · Step&nbsp;2→4</div></div>
+      <div class="kpi"><div class="n good">Step 5→6</div><div class="l">Healthiest transition</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>ACTIVATION FUNNEL</h2>
+    <p class="hint">Breakdown available by <code>ehr_vendor</code> and <code>agent_type</code> — this view is all-up.</p>
+
+    <!-- 1 -->
+    <div class="row">
+      <div class="label">1 · Trial started<span class="ev">trial_started</span></div>
+      <div class="track"><div class="fill" style="width:100%">100%</div></div>
+      <div class="count">1,000<span class="conv">—</span></div>
+    </div>
+    <div class="drop small"><span class="dd">▼ 18%</span><span class="note">signed up, never began connecting</span></div>
+
+    <!-- 2 -->
+    <div class="row">
+      <div class="label">2 · Connect started<span class="ev">integration_connect_started</span></div>
+      <div class="track"><div class="fill" style="width:82%">82%</div></div>
+      <div class="count">820<span class="conv">82% of prior</span></div>
+    </div>
+    <div class="drop"><span class="dd">▼ 38%</span><span class="note">connection failed / abandoned before authenticating</span></div>
+
+    <!-- 3: connected -->
+    <div class="row">
+      <div class="label">3 · System connected<span class="ev">integration_connected</span></div>
+      <div class="track"><div class="fill" style="width:44%">44%</div></div>
+      <div class="count">440<span class="conv">54% of prior</span></div>
+    </div>
+    <div class="leak"><b>◄ BIGGEST LEAK — the connection gate (H1).</b> Only <b>44%</b> ever authenticate an EHR/phone/fax within the window; <code>integration_failed</code> clusters by <code>ehr_vendor</code>. Days <i>and</i> sessions burn here before any value.</div>
+
+    <!-- 4 -->
+    <div class="row">
+      <div class="label">4 · Agent enabled<span class="ev">agent_enabled</span></div>
+      <div class="track"><div class="fill" style="width:40%">40%</div></div>
+      <div class="count">400<span class="conv">91% of prior</span></div>
+    </div>
+    <div class="drop small"><span class="dd">▼ 10%</span><span class="note">connected but never scoped an agent</span></div>
+
+    <!-- 5 completed -->
+    <div class="row">
+      <div class="label">5 · First item completed<span class="ev">work_item_completed</span></div>
+      <div class="track"><div class="fill" style="width:34%">34%</div></div>
+      <div class="count">340<span class="conv">85% of prior</span></div>
+    </div>
+    <div class="drop"><span class="dd">▼ 26%</span><span class="note">agent produced work, human overrode it → <code>work_item_overridden</code> (trust gap, H2)</span></div>
+
+    <!-- 6 accepted -->
+    <div class="row">
+      <div class="label">6 · First item accepted<span class="ev">work_item_accepted</span></div>
+      <div class="track"><div class="fill" style="width:25%">25%</div></div>
+      <div class="count">250<span class="conv">74% of prior</span></div>
+    </div>
+    <div class="drop small"><span class="dd">▼ 44%</span><span class="note">accepted once, but no ≥3-day habit before trial ends (habit gap, H3)</span></div>
+
+    <!-- 7 activated -->
+    <div class="row">
+      <div class="label">7 · <b>Activated</b><span class="ev">≥5 accepted/day × ≥3 days</span></div>
+      <div class="track"><div class="fill" style="width:14%;background:linear-gradient(90deg,#0ea472,#12c98a)">14%</div></div>
+      <div class="count">140<span class="conv">56% of prior</span></div>
+    </div>
+
+    <div class="legend">
+      <span><i class="sw" style="background:var(--bar)"></i> reached step</span>
+      <span><i class="sw" style="background:var(--bad)"></i> major drop (&gt;25%)</span>
+      <span><i class="sw" style="background:var(--amber)"></i> minor drop</span>
+      <span><i class="sw" style="background:var(--good)"></i> activated</span>
+    </div>
+    <p class="foot">Confirm/kill (§4): H1 confirmed if &lt;50% reach <code>integration_connected</code> within 48h — the 44% above trips it. Kill H1 if &gt;80% connect and the leak moves downstream to steps 5–6.</p>
+  </div>
+
+  <div class="card">
+    <h2>RETENTION — anchor: first <code>work_item_accepted</code> <span class="pill">daily-active proxy</span></h2>
+    <p class="hint">% of practices with a repeat <code>work_item_accepted</code> N days after their first. The decay from D1→D3 is what the ≥3-day habit must beat.</p>
+    <div class="ret">
+      <div class="cell"><span class="d">D0</span><div class="cbar" style="height:100%"></div><span class="v">100</span></div>
+      <div class="cell"><span class="d">D1</span><div class="cbar" style="height:61%"></div><span class="v">61</span></div>
+      <div class="cell"><span class="d">D2</span><div class="cbar" style="height:44%"></div><span class="v">44</span></div>
+      <div class="cell"><span class="d">D3</span><div class="cbar" style="height:38%"></div><span class="v">38</span></div>
+      <div class="cell"><span class="d">D4</span><div class="cbar" style="height:34%"></div><span class="v">34</span></div>
+      <div class="cell"><span class="d">D5</span><div class="cbar" style="height:31%"></div><span class="v">31</span></div>
+      <div class="cell"><span class="d">D6</span><div class="cbar" style="height:29%"></div><span class="v">29</span></div>
+      <div class="cell"><span class="d">D7</span><div class="cbar" style="height:28%"></div><span class="v">28</span></div>
+    </div>
+    <p class="foot">Practices that flatten above ~30% by D3 are the ones that activate — the curve, not a single event, is the real signal.</p>
+  </div>
+
+  <p class="foot">Numbers are illustrative placeholders for the mock, not measured. Shape encodes the §4 diagnosis: gate at 2→3 (H1), trust dip at 5 (H2), habit fade at 6→7 (H3).</p>
+</div>
+</body>
+</html>
